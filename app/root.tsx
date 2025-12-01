@@ -9,7 +9,12 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-
+import "./styles/globals.css";
+import 'bootstrap/dist/css/bootstrap.min.css';
+import LoginModal from "./components/LoginModal";
+import { AuthProvider } from "./context/AuthContext";
+import {useState} from "react";
+import Sidebar from "./components/SidebarModern";
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
@@ -42,7 +47,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  return (
+    <AuthProvider>
+      <LoginModal>
+        <div className="h-screen flex overflow-hidden bg-slate-50">
+      {/* Sidebar */}
+      <Sidebar
+        isCollapsed={isSidebarCollapsed}
+        onToggle={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+      />
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col overflow-auto min-h-0">
+            <Outlet />
+          </div>
+        </div>
+      </LoginModal>
+    </AuthProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
